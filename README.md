@@ -1,28 +1,63 @@
-# CYRA — Real-Time Cognitive State Driven Adaptive Music System
+# CYRA
+### Real-Time Cognitive State Driven Adaptive Music System
 
-CYRA is a research-driven adaptive music system that explores how music relates to human cognitive and emotional states. It combines self-reported emotional check-ins, audio-based valence and arousal prediction, goal-oriented music selection, and post-listening reflection.
+**An AI-driven research project exploring music emotion, listener personalisation, cognitive attention and selective music adaptation.**
 
-The system goes beyond conventional music recommendation by considering the listener's current state, their desired cognitive goal, and their feedback after listening.
+CYRA investigates how music can be analysed in relation to human emotional and cognitive states, how individual listener differences influence emotional responses, and how an adaptive system can make more selective music choices.
 
-## Project Overview
+Rather than treating music recommendation as a simple preference-matching problem, CYRA explores a research-driven approach that considers:
 
-**CYRA** investigates the following question:
+- The emotional characteristics perceived in music.
+- The emotions experienced by individual listeners.
+- The relationship between music and attentional state.
+- The selection of music according to an intended emotional goal.
+- The decision of when the system should adapt and when it should abstain.
 
-*Can an intelligent system understand how music influences a person's cognitive state, recognise how the person reflects on that state, and adapt musical interventions accordingly?*
+The project combines machine learning, music information retrieval, cognitive-state research, listener modelling and selective decision-making.
 
-The project integrates machine learning, music information retrieval, cognitive-state modelling, and adaptive decision-making.
+---
 
-## Key Features
+## 1. Research Motivation
 
-- **Emotional Check-in:** Record the listener's current pleasantness (valence) and energy (arousal).
-- **Goal-Based Music Selection:** Select music based on the listener's desired state and cognitive goal.
-- **Audio Analysis:** Estimate music valence and arousal using MERT embeddings and trained Ridge regression models.
-- **Selective Adaptation:** Evaluate whether changing the music is appropriate or whether the system should abstain.
-- **Music Library:** Analyse and save music entries.
-- **Reflection and Journal:** Record post-listening feedback and track changes across sessions.
-- **Research Dashboard:** Present experimental findings and research evidence from the project.
+Conventional music recommendation systems primarily focus on user preferences, listening history and similarity between songs.
 
-## Technology Stack
+However, the emotional characteristics of a song and the emotional experience of a listener are not necessarily the same. A song perceived as energetic may not produce the same response in every individual.
+
+CYRA explores this distinction through a sequence of research experiments.
+
+**Central research question:**
+
+*Can AI understand how music relates to a person's cognitive state, recognise how the person reflects on that state, and adapt musical interventions accordingly?*
+
+The research is organised into four main tasks, with an additional offline adaptation experiment within Task 2.
+
+## 2. Research Objectives
+
+1. Investigate whether pretrained music representations can predict perceived musical valence and arousal across different datasets.
+2. Examine how listener-specific characteristics influence felt emotional responses to music.
+3. Investigate associations between music conditions and attentional states during sustained-attention tasks.
+4. Evaluate whether music can be selected according to specific emotional goals.
+5. Develop a selective adaptation approach that can abstain when the available prediction evidence is insufficient.
+
+## 3. System Overview
+
+CYRA connects the research findings to an interactive application that demonstrates the proposed adaptive music workflow.
+
+The application combines emotional check-ins, goal-oriented music selection, music analysis, listener reflection and session tracking.
+
+### Application Features
+
+- **Emotional Check-in:** Allows users to record their current emotional state using valence and arousal dimensions.
+- **Goal-Based Selection:** Supports music selection according to an intended goal, such as calming, energising or uplifting.
+- **Audio Analysis:** Estimates musical valence and arousal using pretrained MERT representations and trained regression models.
+- **Selective Adaptation:** Uses prediction margins to decide whether adaptation should occur or whether the system should abstain.
+- **Music Library:** Provides a space for managing and analysing music entries.
+- **Reflection and Journal:** Allows users to record their post-listening experience and review sessions.
+- **Research Dashboard:** Presents experimental findings and research-related information.
+
+The application is a research prototype demonstrating the project workflow. Its interface should not be interpreted as evidence of clinically validated cognitive-state monitoring.
+
+## 4. Technology Stack
 
 | Component | Technologies |
 |---|---|
@@ -33,9 +68,199 @@ The project integrates machine learning, music information retrieval, cognitive-
 | Audio Processing | Librosa |
 | Data Processing | NumPy, Pandas, SciPy |
 | Database | SQLite |
-| Music Analysis | MERT-v1-95M embeddings |
+| Music Representation | MERT-v1-95M |
+| Regression Models | Ridge Regression |
 
-## Repository Structure
+## 5. Research Methodology and Experimental Tasks
+
+### Task 1 — Cross-Dataset Music Emotion Prediction
+
+**Notebook:** `Task1_DEAM_PMEmo_MERT.ipynb`
+
+**Research question:** Can pretrained music representations predict perceived musical valence and arousal when evaluated on a different dataset from the training dataset?
+
+**Datasets:**
+- DEAM: Database for Emotion Analysis using Music.
+- PMEmo: A dataset containing music emotion annotations.
+
+**Methodology:**
+
+1. Extract pretrained audio representations using frozen MERT-v1-95M.
+2. Use selected hidden layers (layers 3–8).
+3. Apply mean pooling to obtain song-level representations.
+4. Train Ridge regression models for valence and arousal.
+5. Evaluate cross-dataset generalisation in both directions.
+6. Compare against within-dataset and handcrafted-feature baselines.
+
+**Main Results**
+
+| Train → Test | Valence Pearson r | Arousal Pearson r |
+|---|---:|---:|
+| DEAM → PMEmo | 0.687 | 0.772 |
+| PMEmo → DEAM | 0.610 | 0.713 |
+
+**Interpretation:**
+
+The results show that MERT representations transfer across the two datasets. Arousal prediction produced stronger cross-dataset correlations than valence prediction in both directions.
+
+This provides evidence that pretrained music representations capture useful information about the perceived emotional characteristics of music, although performance depends on the dataset and prediction target.
+
+### Task 2 — Listener-Felt Emotion and Personalisation
+
+**Notebook:** `Task2_HKU956.ipynb`
+
+**Research question:** Can listener-specific information improve the prediction of emotional responses experienced by individuals while listening to music?
+
+**Dataset:** HKU956.
+
+**Methodology:**
+
+The experiment investigates the relationship between audio characteristics and listener-felt emotional ratings.
+
+The analysis considers:
+
+- Audio-only prediction.
+- Listener-specific rating offsets.
+- Personality-related information.
+- Physiological features.
+- Few-shot calibration for previously unseen listeners.
+
+**Main Results**
+
+| Model Setting | Valence r | Arousal r |
+|---|---:|---:|
+| Known listeners — audio only | 0.218 | 0.585 |
+| Known listeners — audio + listener offset | 0.368 | 0.647 |
+| New listeners — 20-rating calibration | 0.373 | 0.649 |
+
+**Interpretation:**
+
+Listener-specific offsets improved prediction for known listeners.
+
+For new listeners, few-shot calibration using 20 ratings improved pooled correlations for both valence and arousal.
+
+However, improved pooled prediction does not necessarily establish that the model has learned stable personalised song rankings. Personality and physiological features did not establish reliable additional predictive benefit in the tested setup.
+
+### Task 3A — Music and Attentional State
+
+**Notebook:** `Task3A_OSF_cognition.ipynb`
+
+**Research question:** Is listening to music associated with changes in attentional state during sustained-attention tasks?
+
+**Data sources:** Public OSF sustained-attention studies.
+
+The analysis investigates music and silence conditions using self-reported thought probes and behavioural outcomes.
+
+**Methodology:**
+
+- Analyse music and silence conditions.
+- Examine mind-wandering and task-focus.
+- Investigate mood and arousal.
+- Analyse reaction time, reaction-time variability and errors.
+- Apply participant-level paired comparisons.
+- Use random-effects meta-analysis across four study samples.
+- Apply Holm correction for multiple comparisons.
+
+**Pooled Results**
+
+| Outcome | Hedges' g | Holm-adjusted p |
+|---|---:|---:|
+| Mind-wandering | -0.283 | <0.001 |
+| Task-focus | 0.166 | 0.004 |
+| Reaction time | -0.021 | 0.934 |
+| RT variability | -0.107 | 0.102 |
+| Errors | -0.049 | 0.934 |
+
+**Interpretation:**
+
+The pooled analysis indicates lower mind-wandering and higher self-reported task-focus under music conditions in the analysed studies.
+
+However, reaction time, reaction-time variability and errors did not show reliable pooled improvements after correction.
+
+These findings indicate an association with self-reported attentional state rather than proof that music causes improvements in sustained-attention performance.
+
+### Task 3B — Offline Personalised Music Adaptation
+
+**Implementation:** Section 9 of `Task2_HKU956.ipynb`.
+
+**Research question:** Can an audio-based selection policy choose a suitable song from a candidate set according to an intended emotional goal?
+
+This experiment evaluates offline candidate selection using existing listener ratings.
+
+For each listener, the system considers six candidate songs and selects one according to its predicted goal score.
+
+**Three selection goals:**
+
+| Goal | Selection Objective |
+|---|---|
+| Energize | Maximise arousal |
+| Calm | Minimise arousal |
+| Uplift | Maximise valence |
+
+The selected song is evaluated against the average candidate-set rating and the best possible candidate (oracle).
+
+**Main Results**
+
+For the audio-only selection setting with 28 listeners, the fraction of oracle gain achieved was:
+
+| Goal | Fraction of Oracle Gain |
+|---|---:|
+| Calm | 63.5% |
+| Energize | 59.9% |
+| Uplift | 16.7% |
+
+**Interpretation:**
+
+The offline selection policy achieved a larger fraction of the available oracle gain for calming and energising than for uplifting.
+
+Personal ratings did not consistently improve these selection gains.
+
+This experiment evaluates candidate selection using existing ratings; it does not establish the effectiveness of a live music intervention.
+
+### Task 4 — Selective Adaptation and Abstention
+
+**Notebook:** `Task4_selective_adaptation.ipynb`
+
+**Research question:** Can the system avoid making a music adaptation decision when the prediction evidence is insufficient?
+
+Task 4 extends the adaptation research by introducing a selective policy.
+
+Instead of always selecting a song, the system evaluates a prediction margin against a threshold.
+
+- If the margin passes the threshold, the system adapts.
+- If the margin does not pass the threshold, the system abstains and uses a no-intervention fallback.
+
+**Primary Results (ρ = 0.75, n = 30)**
+
+| Goal | Coverage | Rating-Defined Harm | Gain |
+|---|---:|---:|---:|
+| Energize | 67.1% | 9.63% | 2.067 |
+| Calm | 71.8% | 7.63% | 2.527 |
+| Uplift | 67.9% | 24.58% | 0.610 |
+
+**Interpretation:**
+
+The selective policy demonstrates a trade-off between adaptation coverage and rating-defined risk.
+
+Calming and energising produced stronger results than uplifting in this experiment.
+
+The uplift goal remains more challenging, indicating that further work is needed to improve prediction and selection for that objective.
+
+**Important:** The term harm in this experiment refers to a candidate-rating outcome. It does not represent clinical, psychological or personal harm. The calibration procedure is approximate and should not be interpreted as an exact finite-sample guarantee.
+
+## 6. Overall Research Findings
+
+Across the experiments, CYRA investigates several complementary aspects of music and human response.
+
+1. **Music representation:** MERT-based embeddings demonstrate useful cross-dataset predictive correlations for perceived musical emotion.
+2. **Listener differences:** Listener-specific information and few-shot calibration improve pooled predictions of felt emotion.
+3. **Attention:** Music conditions are associated with lower mind-wandering and higher self-reported task-focus in the analysed studies, while behavioural performance results are less consistent.
+4. **Goal-oriented selection:** Offline music selection performs differently across calming, energising and uplifting goals.
+5. **Selective adaptation:** Introducing abstention provides a way to avoid adapting in cases where the prediction margin is insufficient.
+
+Together, these experiments motivate a more cautious and listener-aware approach to adaptive music systems.
+
+## 7. Repository Structure
 
 ```text
 CYRA/
@@ -79,17 +304,16 @@ CYRA/
 └── README.md
 ```
 
-## Getting Started
+## 8. Running the Application Locally
 
-### 1. Prerequisites
+### Prerequisites
 
-Install the following before running CYRA:
+- Python 3.11 recommended.
+- Node.js and npm.
+- Git.
+- Internet connection for downloading pretrained model files when required.
 
-- Python 3.11 recommended
-- Node.js and npm
-- Git
-
-Check your installations:
+Check the installations:
 
 ```bash
 python3 --version
@@ -97,99 +321,81 @@ node --version
 npm --version
 ```
 
-### 2. Clone the Repository
+### Step 1 — Clone the Repository
 
 ```bash
 git clone https://github.com/himasree-d/CYRA.git
 cd CYRA
 ```
 
-### 3. Set Up the Backend
-
-Navigate to the backend directory:
+### Step 2 — Set Up the Backend
 
 ```bash
 cd backend
-```
-
-Create a virtual environment:
-
-```bash
 python3 -m venv .venv
 ```
 
-Activate it on macOS/Linux:
+Activate the virtual environment.
+
+**macOS/Linux:**
 
 ```bash
 source .venv/bin/activate
 ```
 
-On Windows:
+**Windows:**
 
 ```bash
 .venv\Scripts\activate
 ```
 
-Install the Python dependencies:
+Install dependencies:
 
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-**Note:** The audio prediction component uses the MERT-v1-95M model from Hugging Face. Its pretrained model files are downloaded when the predictor is initialised for the first time. This requires an internet connection and additional disk space.
+### Step 3 — Start the Backend
 
-The trained Ridge model files are already included in `backend/models/`.
-
-### 4. Start the Backend Server
-
-From inside the `backend` directory, run:
+From inside the `backend` directory:
 
 ```bash
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The backend will be available at:
+The backend is available at:
 
 - API: http://127.0.0.1:8000
 - API documentation: http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/api/health
 
-The SQLite database is created automatically when the backend starts.
-
 Keep this terminal running.
 
-### 5. Set Up the Frontend
+### Step 4 — Set Up the Frontend
 
-Open a **new terminal window**.
+Open another terminal window.
 
-Navigate to the frontend directory:
+From the repository root:
 
 ```bash
 cd CYRA/frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Start the development server:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open the application in your browser:
+Open:
 
 http://localhost:5173
 
-The Vite development server forwards `/api` and `/research-assets` requests to the backend at `127.0.0.1:8000`.
+### Step 5 — Run CYRA
 
-## Running CYRA
-
-For normal local development, both servers must be running:
+Both servers must remain running.
 
 | Service | Address |
 |---|---|
@@ -197,68 +403,111 @@ For normal local development, both servers must be running:
 | Backend | http://127.0.0.1:8000 |
 | API Documentation | http://127.0.0.1:8000/docs |
 
-Start the backend first, followed by the frontend.
+The Vite development server is configured to forward API and research asset requests to the local backend.
 
-## Machine Learning Models
+## 9. Machine Learning Models
 
-CYRA uses MERT-v1-95M to extract audio representations.
+CYRA uses MERT-v1-95M to extract pretrained music representations.
 
-The selected hidden-layer representations are passed through trained Ridge regression models to estimate:
-
-- Valence — pleasantness associated with the music.
-- Arousal — energy or activation associated with the music.
-
-The model files are stored in:
+The project includes trained Ridge regression models:
 
 ```text
 backend/models/
+├── valence_ridge.joblib
+├── arousal_ridge.joblib
+└── model_config.json
 ```
 
-- `valence_ridge.joblib`
-- `arousal_ridge.joblib`
-- `model_config.json`
+The MERT pretrained model is downloaded from Hugging Face when needed.
 
-The MERT pretrained model is fetched from Hugging Face when needed.
+Model source:
 
-## Research Components
+https://huggingface.co/m-a-p/MERT-v1-95M
 
-The research notebooks are organised around four major experimental tasks:
+## 10. Datasets and Research Resources
 
-| Task | Research Focus |
+| Dataset / Resource | Research Application |
 |---|---|
-| Task 1 | Cross-dataset music valence and arousal modelling using DEAM and PMEmo |
-| Task 2 | Listener-aware modelling and calibration using HKU956 |
-| Task 3A | Investigating the relationship between music and sustained attention using public OSF studies |
-| Task 4 | Selective adaptation, decision margins, and abstention |
+| DEAM | Perceived music emotion |
+| PMEmo | Perceived music emotion |
+| HKU956 | Listener-felt emotion |
+| OSF 8u6bm | Sustained-attention research |
+| OSF n9w5m | Sustained-attention research |
+| Jamendo | Music/audio source referenced in the research |
 
-The notebooks and corresponding experimental results are available in the `notebooks/` and `results/` directories.
+**Dataset references:**
 
-## Important Notes and Limitations
+- DEAM: https://cvml.unige.ch/databases/DEAM/
+- PMEmo: https://github.com/HuiZhangDB/PMEmo
+- HKU956: https://doi.org/10.25442/hku.21080821
+- OSF 8u6bm: https://osf.io/8u6bm/
+- OSF n9w5m: https://osf.io/n9w5m/
+- MERT: https://huggingface.co/m-a-p/MERT-v1-95M
 
-- The first audio-analysis request may take longer because the pretrained MERT model needs to be downloaded.
-- Audio inference requires the Python dependencies and model files to be available.
-- The research dashboard's current loader expects certain research files in a flat archive directory. The task-wise `results/` organisation may require a path-mapping update for all archived research data and figures to load correctly.
-- Raw research datasets and cached experimental embeddings are not included in this repository.
-- This project is a research prototype and should not be treated as a clinical diagnostic or therapeutic tool.
+The original datasets and complete source audio collections are not all included in this repository. Some research experiments require separate dataset access and additional setup.
 
-## Contributors
+## 11. Results and Experimental Outputs
 
-**Project Team**
+The `results/` directory contains task-wise experimental outputs, including CSV tables, JSON summaries and research figures.
+
+These include:
+
+- Cross-dataset regression results.
+- Model comparison and classification results.
+- Listener calibration and personalisation results.
+- Physiological and listener-feature analyses.
+- OSF study-level and pooled effects.
+- Offline adaptation summaries.
+- Selective adaptation and robustness analyses.
+- Statistical hypothesis tests and negative controls.
+
+The notebooks document the experimental procedures, while the result files preserve the outputs used for analysis and interpretation.
+
+Numerical results reported in this README should be interpreted alongside their corresponding notebooks and experimental conditions.
+
+## 12. Limitations and Future Work
+
+### Current Limitations
+
+- The experiments are predominantly offline analyses.
+- Listener samples are relatively small in some experiments.
+- Emotional ratings are subjective and can vary across listeners and contexts.
+- Dataset differences may affect cross-dataset generalisation.
+- Task 3A uses observational and secondary research data and cannot establish causality.
+- The application does not demonstrate validated real-time EEG or physiological cognitive-state monitoring.
+- Selective adaptation results are based on rating-defined outcomes, not clinical safety measurements.
+- The research dashboard's data loader may require path adjustments to access all task-wise result files in the reorganised repository.
+
+### Future Directions
+
+- Conduct prospective user studies with repeated listening sessions.
+- Improve personalisation using more listener feedback.
+- Explore broader music collections and additional emotional goals.
+- Improve uplifting music selection.
+- Validate the selective adaptation policy using independent data.
+- Improve the integration of experimental results with the application.
+- Investigate more comprehensive cognitive-state measurements.
+
+## 13. Contributors
+
+### Project Team
 
 - [Himasree Dintakurthy](https://github.com/himasree-d)
 - [Ishani Singh](https://github.com/I-S2506)
 - [Tanvi Ganesh Borkar](https://github.com/t-an-droid)
 - [Yashika Gupta](https://github.com/yashikagupta-ai)
 
-**Project Supervisors**
+### Project Supervisors
 
 - Dr. Nidhi Goyal
 - Dr. Sunder Bukya
 
 **Institution:** Mahindra University
 
----
+## 14. Acknowledgements
 
-## License
+We acknowledge the researchers and institutions who made the datasets, pretrained models and research resources used in this project publicly available.
 
-Add an appropriate license before permitting reuse or redistribution of this project.
+## 15. License
+
+No open-source license has currently been specified for this repository. Please contact the project contributors regarding reuse or redistribution.
